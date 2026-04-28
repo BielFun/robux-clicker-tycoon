@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robux Clicker Tycoon - v6.3 OVERFLOW</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    body { 
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        font-family: 'Arial Black', sans-serif;
+        color: #fff;
+        min-height: 100vh;
+        padding: 10px;
+        overflow-x: hidden;
+    }
+    .container { max-width: 500px; margin: 0 auto; }
+    .header {
+        text-align: center;
+        padding: 15px;
+        background: rgba(0,0,0,0.3);
+        border-radius: 15px;
+        margin-bottom: 15px;
+        border: 2px solid #00ff88;
+        box-shadow: 0 0 15px #00ff88;
+    }
+    .header h1 { 
+        font-size: 24px; 
+        color: #00ff88;
+        text-shadow: 0 0 10px #00ff88;
+    }
+    .username-box {
+        background: rgba(0,0,0,0.5);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        text-align: center;
+        border: 2px solid #ff006e;
+    }
+    .username-box input {
+        background: #1a1a2e;
+        border: 2px solid #00ff88;
+        color: #00ff88;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        width: 60%;
+        text-align: center;
+    }
+    .username-box button {
+        background: #00ff88;
+        border: none;
+        padding: 10px 15px;
+        margin-left: 10px;
+        border-radius: 8px;
+        font-weight: 900;
+        color: #1a1a2e;
+        cursor: pointer;
+    }
+    #welcome { color: #00ff88; font-size: 14px; margin-top: 8px; }
+    .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    .stat-box {
+        background: rgba(0,0,0,0.4);
+        padding: 12px;
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid #ff006e;
+    }
+    .stat-box h3 { font-size: 12px; color: #ff006e; }
+    .stat-box p { 
+        font-size: 18px; 
+        font-weight: bold; 
+        color: #00ff88; 
+        word-break: break-all;
+        text-shadow: 0 0 10px #00ff88;
+    }
+    .overflow { 
+        color: #ff006e !important; 
+        text-shadow: 0 0 15px #ff006e !important;
+        animation: glitch 0.3s infinite;
+    }
+    @keyframes glitch {
+        0% { transform: translate(0); }
+        25% { transform: translate(-2px, 2px); }
+        50% { transform: translate(2px, -2px); }
+        75% { transform: translate(-2px, -2px); }
+        100% { transform: translate(0); }
+    }
+    #robux-btn {
+        width: 200px;
+        height: 200px;
+        margin: 20px auto;
+        display: block;
+        background: radial-gradient(circle, #00ff88, #00cc6a);
+        border: 5px solid #fff;
+        border-radius: 50%;
+        font-size: 40px;
+        color: #1a1a2e;
+        font-weight: 900;
+        box-shadow: 0 0 30px #00ff88, inset 0 0 20px rgba(255,255,255,0.3);
+        cursor: pointer;
+        transition: transform 0.1s;
+        position: relative;
+        overflow: hidden;
+    }
+    #robux-btn:active { transform: scale(0.95); }
+    .click-text {
+        position: absolute;
+        font-size: 24px;
+        font-weight: bold;
+        color: #00ff88;
+        pointer-events: none;
+        animation: floatUp 1s forwards;
+        text-shadow: 0 0 5px #000;
+    }
+    @keyframes floatUp {
+        0% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-80px); }
+    }
+    .upgrades { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
+    .upgrade {
+        background: rgba(0,0,0,0.4);
+        border: 2px solid #444;
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .upgrade:hover { border-color: #00ff88; }
+    .upgrade.affordable { border-color: #00ff88; box-shadow: 0 0 10px #00ff88; }
+    .upgrade.disabled { opacity: 0.5; cursor: not-allowed; }
+    .upgrade-info h3 { font-size: 16px; color: #fff; }
+    .upgrade-info p { font-size: 12px; color: #aaa; }
+    .upgrade-cost {
+        background: #ff006e;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+    #prestige, .dev-btn, #hard-reset {
+        border: none;
+        padding: 15px;
+        width: 100%;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 900;
+        margin-top: 10px;
+        cursor: pointer;
+    }
+    #prestige {
+        background: linear-gradient(45deg, #ffd700, #ff8c00);
+        color: #000;
+        font-size: 18px;
+        display: none;
+    }
+    .dev-btn { 
+        background: linear-gradient(45deg, #ffd700, #ff8c00);
+        color: #000;
+        display: none; 
+    }
+    #hard-reset {
+        background: linear-gradient(45deg, #ff006e, #8b0000);
+        color: #fff;
+    }
+    .meme { 
+        text-align: center; 
+        font-size: 14px; 
+        margin: 10px 0; 
+        color: #00ff88; 
+        height: 20px;
+        font-style: italic;
+    }
+    .offline-popup, .admin-panel {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.95);
+        border: 3px solid #00ff88;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        z-index: 999;
+        display: none;
+        box-shadow: 0 0 30px #00ff88;
+        max-width: 90%;
+        width: 400px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    .admin-panel {
+        border: 3px solid #ffd700;
+        box-shadow: 0 0 30px #ffd700;
+    }
+    .admin-panel h2 { color: #ffd700; margin-bottom: 15px; }
+    .admin-panel input, .admin-panel select {
+        background: #1a1a2e;
+        border: 2px solid #ffd700;
+        color: #ffd700;
+        padding: 8px;
+        border-radius: 6px;
+        font-size: 14px;
+        width: 100%;
+        margin: 8px 0;
+        text-align: center;
+    }
+    .admin-panel button {
+        background: #ffd700;
+        border: none;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: bold;
+        color: #1a1a2e;
+        border-radius: 8px;
+        margin: 5px;
+        cursor: pointer;
+    }
+    .admin-panel .red { background: #ff006e; color: #fff; }
+    .offline-popup h2 { color: #00ff88; margin-bottom: 10px; }
+    .offline-popup p { margin: 8px 0; font-size: 16px; }
+    .offline-popup button {
+        background: #00ff88;
+        border: none;
+        padding: 12px 24px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #1a1a2e;
+        border-radius: 8px;
+        margin-top: 15px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="username-box" id="loginBox">
+        <input type="text" id="usernameInput" placeholder="Digite seu nome" maxlength="16">
+        <button onclick="setUsername()">ENTRAR</button>
+        <div id="welcome"></div>
+    </div>
+
+    <div id="gameContent" style="display:none;">
+        <div class="header">
+            <h1>ROBUX CLICKER TYCOON</h1>
+            <div class="meme" id="meme">Clique pra farmar Robux</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <h3>ROBUX</h3>
+                <p id="robux">0</p>
+            </div>
+            <div class="stat-box">
+                <h3>R$/SEG</h3>
+                <p id="rps">0</p>
+            </div>
+            <div class="stat-box">
+                <h3>R$/CLIQUE</h3>
+                <p id="rpc">1</p>
+            </div>
+            <div class="stat-box">
+                <h3>PRESTÍGIO</h3>
+                <p id="prestige-lvl">0</p>
+            </div>
+        </div>
+
+        <button id="robux-btn">R$</button>
+
+        <div class="upgrades" id="upgrades"></div>
+        
+        <button id="prestige" onclick="doPrestige()">PRESTIGIAR: +<span id="prestige-bonus">0</span>% BÔNUS</button>
+        <button id="hard-reset" onclick="hardReset()">⚠️ REINICIAR TUDO ⚠️</button>
+        <button class="dev-btn" onclick="openAdmin()">👑 PAINEL BEBELDEV👑 👑</button>
+        <button class="dev-btn" onclick="buyAllMax()">💰 COMPRAR TUDO x999</button>
+    </div>
+</div>
+
+<div class="offline-popup" id="offlinePopup">
+    <h2>BEM-VINDO DE VOLTA!</h2>
+    <p>Você ficou offline por:</p>
+    <p id="offlineTime" style="color: #ff006e; font-size: 20px;"></p>
+    <p>Seus bots farmaram:</p>
+    <p id="offlineEarnings" style="color: #00ff88; font-size: 24px; font-weight: bold;"></p>
+    <button onclick="closeOfflinePopup()">COLETAR</button>
+</div>
+
+<div class="admin-panel" id="adminPanel">
+    <h2>PAINEL BEBELDEV👑</h2>
+    <p>Modo Overflow Ativado</p>
+    
+    <input type="text" id="adminRobux" placeholder="Setar Robux Total">
+    <button onclick="setAdminRobux()">SET ROBUX</button>
+    <button onclick="setAdminRobuxInf()" class="red">SET NaN + INF</button>
+    
+    <input type="text" id="adminRps" placeholder="Setar R$/Seg">
+    <button onclick="setAdminRps()">SET R$/S</button>
+    <button onclick="setAdminRpsInf()" class="red">SET NaN + INF R$/S</button>
+    
+    <input type="text" id="adminRpc" placeholder="Setar R$/Clique">
+    <button onclick="setAdminRpc()">SET R$/CLIQUE</button>
+    <button onclick="setAdminRpcInf()" class="red">SET NaN + INF R$/CLIQUE</button>
+    
+    <input type="text" id="adminPrestige" placeholder="Setar Prestígio">
+    <button onclick="setAdminPrestige()">SET PRESTÍGIO</button>
+    
+    <hr style="margin:15px 0;border-color:#ffd700;">
+    
+    <select id="upgradeSelect"></select>
+    <input type="number" id="upgradeLevel" placeholder="Level do Upgrade">
+    <button onclick="setUpgradeLevel()">SET LEVEL UPGRADE</button>
+    
+    <button onclick="maxAllUpgrades()">MAX TODOS UPGRADES</button>
+    <button onclick="closeAdmin()" style="background:#ff006e;color:#fff;margin-top:15px;">FECHAR</button>
+</div>
+
+<script>
+let game = {
+    username: "",
+    isAdmin: false,
+    adminClick: 0,
+    adminAuto: 0,
+    robux: 0,
+    totalRobux: 0,
+    robuxPerClick: 1,
+    robuxPerSecond: 0,
+    prestige: 0,
+    lastUpdate: Date.now(),
+    upgrades: [
+        { id: 1, name: "Mouse Gamer", desc: "+1 R$/Clique", baseCost: 10, cost: 10, level: 0, type: "click", bonus: 1 },
+        { id: 2, name: "Noob Farmando", desc: "+2 R$/Seg", baseCost: 50, cost: 50, level: 0, type: "auto", bonus: 2 },
+        { id: 3, name: "Teclado Mecânico", desc: "+5 R$/Clique", baseCost: 250, cost: 250, level: 0, type: "click", bonus: 5 },
+        { id: 4, name: "Pro Player", desc: "+15 R$/Seg", baseCost: 1000, cost: 1000, level: 0, type: "auto", bonus: 15 },
+        { id: 5, name: "Bot de Farm", desc: "+100 R$/Seg", baseCost: 5000, cost: 5000, level: 0, type: "auto", bonus: 100 },
+        { id: 6, name: "PC da NASA", desc: "+500 R$/Clique", baseCost: 25000, cost: 25000, level: 0, type: "click", bonus: 500 },
+        { id: 7, name: "Servidor de RBX", desc: "+2K R$/Seg", baseCost: 100000, cost: 100000, level: 0, type: "auto", bonus: 2000 },
+        { id: 8, name: "CEO do Roblox", desc: "+10K R$/Clique", baseCost: 500000, cost: 500000, level: 0, type: "click", bonus: 10000 },
+        { id: 9, name: "Hack de Robux", desc: "+50K R$/Seg", baseCost: 2500000, cost: 2500000, level: 0, type: "auto", bonus: 50000 },
+        { id: 10, name: "David Baszucki", desc: "+1M R$/Clique", baseCost: 50000000, cost: 50000000, level: 0, type: "click", bonus: 1000000 },
+        { id: 11, name: "Fábrica de Robux", desc: "+5M R$/Seg", baseCost: 250000000, cost: 250000000, level: 0, type: "auto", bonus: 5000000 },
+        { id: 12, name: "Dono do Metaverso", desc: "+100M R$/Seg", baseCost: 5000000000, cost: 5000000000, level: 0, type: "auto", bonus: 100000000 }
+    ]
+};
+
+const memes = [
+    "Clique pra farmar Robux", "Grind nunca para", "R$ subindo 📈", "Modo tryhard ON",
+    "Só mais um clique...", "Ficando rico em R$", "Sigma grindset", "Farm igual Rewards 16h",
+    "Tá dropando Robux", "Quase lá...", "Clique = dinheiro", "Domina o servidor",
+    "Troco de pão farmando", "Bilhões vindo", "Prestígio infinito"
+];
+
+const robuxBtn = document.getElementById('robux-btn');
+const robuxEl = document.getElementById('robux');
+const rpsEl = document.getElementById('rps');
+const rpcEl = document.getElementById('rpc');
+const prestigeLvlEl = document.getElementById('prestige-lvl');
+const upgradesEl = document.getElementById('upgrades');
+const memeEl = document.getElementById('meme');
+const prestigeBtn = document.getElementById('prestige');
+const prestigeBonusEl = document.getElementById('prestige-bonus');
+const offlinePopup = document.getElementById('offlinePopup');
+const adminPanel = document.getElementById('adminPanel');
+
+function setUsername() {
+    const name = document.getElementById('usernameInput').value.trim();
+    if (name.length < 2) {
+        alert("Nome muito curto, farmador!");
+        return;
+    }
+    game.username = name;
+    game.isAdmin = name === "BebelDev👑";
+    localStorage.setItem('robuxTycoon_lastUser', name);
+    
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('gameContent').style.display = 'block';
+    document.getElementById('welcome').textContent = `Bem-vindo, ${name}!`;
+    
+    if (game.isAdmin) {
+        document.querySelectorAll('.dev-btn').forEach(b => b.style.display = 'block');
+        document.getElementById('meme').textContent = "MODO DEV ATIVADO 👑";
+        populateUpgradeSelect();
+    }
+    
+    loadGame();
+    calcStats();
+    updateUI();
+}
+
+function populateUpgradeSelect() {
+    const select = document.getElementById('upgradeSelect');
+    select.innerHTML = '';
+    game.upgrades.forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u.id;
+        opt.textContent = `${u.name} [${u.level}]`;
+        select.appendChild(opt);
+    });
+}
+
+function loadGame() {
+    const save = localStorage.getItem(`robuxTycoon_${game.username}`);
+    if (save) {
+        const data = JSON.parse(save);
+        Object.assign(game, data);
+        game.lastUpdate = data.lastUpdate || Date.now();
+        calcStats();
+        checkOfflineEarnings();
+    }
+}
+
+function checkOfflineEarnings() {
+    calcStats();
+    const now = Date.now();
+    const diff = Math.floor((now - game.lastUpdate) / 1000);
+    
+    if (diff > 5 && game.robuxPerSecond > 0) {
+        const maxOfflineTime = game.isAdmin ? 86400 : 14400;
+        const earnedTime = Math.min(diff, maxOfflineTime);
+        const earnings = safeMult(game.robuxPerSecond, earnedTime);
+        
+        game.robux = safeAdd(game.robux, earnings);
+        game.totalRobux = safeAdd(game.totalRobux, earnings);
+        
+        document.getElementById('offlineTime').textContent = formatTime(earnedTime);
+        document.getElementById('offlineEarnings').textContent = `+${formatNum(earnings)} R$`;
+        offlinePopup.style.display = 'block';
+    }
+    game.lastUpdate = now;
+}
+
+function closeOfflinePopup() {
+    offlinePopup.style.display = 'none';
+    saveGame();
+}
+
+function saveGame() {
+    game.lastUpdate = Date.now();
+    localStorage.setItem(`robuxTycoon_${game.username}`, JSON.stringify(game));
+}
+
+function safeAdd(a, b) {
+    const result = a + b;
+    if (!isFinite(result)) return Number.MAX_VALUE;
+    return result;
+}
+
+function safeMult(a, b) {
+    const result = a * b;
+    if (!isFinite(result)) return Number.MAX_VALUE;
+    return result;
+}
+
+function calcStats() {
+    let clickBonus = 1;
+    let autoBonus = 0;
+    
+    game.upgrades.forEach(u => {
+        if (u.type === "click") clickBonus = safeAdd(clickBonus, safeMult(u.bonus, u.level));
+        if (u.type === "auto") autoBonus = safeAdd(autoBonus, safeMult(u.bonus, u.level));
+    });
+    
+    const prestigeMult = 1 + (game.prestige * 0.25);
+    
+    game.robuxPerClick = safeMult(safeAdd(clickBonus, game.adminClick), prestigeMult);
+    game.robuxPerSecond = safeMult(safeAdd(autoBonus, game.adminAuto), prestigeMult);
+    
+    if (!isFinite(game.robuxPerClick)) game.robuxPerClick = Number.MAX_VALUE;
+    if (!isFinite(game.robuxPerSecond)) game.robuxPerSecond = Number.MAX_VALUE;
+}
+
+function updateUI() {
+    robuxEl.textContent = formatNum(game.robux);
+    rpsEl.textContent = formatNum(game.robuxPerSecond);
+    rpcEl.textContent = formatNum(game.robuxPerClick);
+    prestigeLvlEl.textContent = formatNum(game.prestige);
+    
+    [robuxEl, rpsEl, rpcEl, prestigeLvlEl].forEach(el => {
+        if (el.textContent.includes('NaN + INF') || el.textContent.includes('ERROR') || el.textContent.includes('BEBELDEV')) {
+            el.classList.add('overflow');
+        } else {
+            el.classList.remove('overflow');
+        }
+    });
+    
+    if (game.totalRobux >= 1000000) {
+        prestigeBtn.style.display = 'block';
+        const bonus = Math.floor(Math.pow(game.totalRobux / 1000000, 0.6));
+        prestigeBonusEl.textContent = formatNum(bonus * 25);
+    }
+    
+    renderUpgrades();
+}
+
+function formatNum(num) {
+    if (!isFinite(num) || num >= 1e308) return "NaN + INF";
+    if (num >= 1e200) return "💸 BEBELDEV QUEBROU O BANCO 💸";
+    if (num >= 1e100) return "ERROR: TOO RICH";
+    if (num >= 1e66) return "NaN + INF";
+    if (num >= 1e63) return (num / 1e63).toFixed(2) + "Vi";
+    if (num >= 1e60) return (num / 1e60).toFixed(2) + "No";
+    if (num >= 1e57) return (num / 1e57).toFixed(2) + "Oc";
+    if (num >= 1e54) return (num / 1e54).toFixed(2) + "Sp";
+    if (num >= 1e51) return (num / 1e51).toFixed(2) + "Sx";
+    if (num >= 1e48) return (num / 1e48).toFixed(2) + "Qi";
+    if (num >= 1e45) return (num / 1e45).toFixed(2) + "Qa";
+    if (num >= 1e42) return (num / 1e42).toFixed(2) + "Tg";
+    if (num >= 1e39) return (num / 1e39).toFixed(2) + "Dg";
+    if (num >= 1e36) return (num / 1e36).toFixed(2) + "Ud";
+    if (num >= 1e33) return (num / 1e33).toFixed(2) + "Dc";
+    if (num >= 1e30) return (num / 1e30).toFixed(2) + "Nn";
+    if (num >= 1e27) return (num / 1e27).toFixed(2) + "O";
+    if (num >= 1e24) return (num / 1e24).toFixed(2) + "S";
+    if (num >= 1e21) return (num / 1e21).toFixed(2) + "s";
+    if (num >= 1e18) return (num / 1e18).toFixed(2) + "Qi";
+    if (num >= 1e15) return (num / 1e15).toFixed(2) + "Q";
+    if (num >= 1e12) return (num / 1e12).toFixed(2) + "T";
+    if (num >= 1e9) return (num / 1e9).toFixed(2) + "B";
+    if (num >= 1e6) return (num / 1e6).toFixed(2) + "M";
+    if (num >= 1e3) return (num / 1e3).toFixed(1) + "K";
+    return Math.floor(num);
+}
+
+function formatTime(seconds) {
+    if (seconds < 60) return `${seconds}s`;
+    if (seconds < 3600) return `${Math.floor(seconds/60)}min ${seconds%60}s`;
+    return `${Math.floor(seconds/3600)}h ${Math.floor((seconds%3600)/60)}min`;
+}
+
+function renderUpgrades() {
+    upgradesEl.innerHTML = '';
+    game.upgrades.forEach(u => {
+        const canAfford = game.robux >= u.cost;
+        const div = document.createElement('div');
+        div.className = `upgrade ${canAfford ? 'affordable' : 'disabled'}`;
+        div.onclick = () => buyUpgrade(u.id);
+        div.innerHTML = `
+            <div class="upgrade-info">
+                <h3>${u.name} [${u.level}]</h3>
+                <p>${u.desc}</p>
+            </div>
+            <div class="upgrade-cost">${formatNum(u.cost)} R$</div>
+        `;
+        upgradesEl.appendChild(div);
+    });
+}
+
+function buyUpgrade(id) {
+    const u = game.upgrades.find(up => up.id === id);
+    if (game.robux >= u.cost) {
+        game.robux = safeAdd(game.robux, -u.cost);
+        u.level++;
+        u.cost = safeMult(u.baseCost, Math.pow(1.12, u.level));
+        if (!isFinite(u.cost)) u.cost = Number.MAX_VALUE;
+        calcStats();
+        updateUI();
+        saveGame();
+        changeMeme();
+    }
+}
+
+function buyAllMax() {
+    if (!game.isAdmin) return;
+    game.upgrades.forEach(u => {
+        u.level = safeAdd(u.level, 999);
+        u.cost = safeMult(u.baseCost, Math.pow(1.12, u.level));
+        if (!isFinite(u.cost)) u.cost = Number.MAX_VALUE;
+    });
+    calcStats();
+    updateUI();
+    saveGame();
+    alert("COMPROU 999 DE CADA UPGRADE! MODO DEV É ASSIM 👑");
+}
+
+robuxBtn.onclick = (e) => {
+    game.robux = safeAdd(game.robux, game.robuxPerClick);
+    game.totalRobux = safeAdd(game.totalRobux, game.robuxPerClick);
+    
+    const text = document.createElement('div');
+    text.className = 'click-text';
+    text.textContent = `+${formatNum(game.robuxPerClick)}`;
+    text.style.left = (e.clientX - robuxBtn.getBoundingClientRect().left) + 'px';
+    text.style.top = (e.clientY - robuxBtn.getBoundingClientRect().top) + 'px';
+    robuxBtn.appendChild(text);
+    setTimeout(() => text.remove(), 1000);
+    
+    updateUI();
+};
+
+function doPrestige() {
+    const bonus = Math.floor(Math.pow(game.totalRobux / 1000000, 0.6));
+    if (bonus > 0) {
+        game.prestige = safeAdd(game.prestige, bonus);
+        game.robux = 0;
+        game.totalRobux = 0;
+        game.upgrades.forEach(u => {
+            u.level = 0;
+            u.cost = u.baseCost;
+        });
+        calcStats();
+        updateUI();
+        saveGame();
+        alert(`PRESTÍGIO! Você ganhou +${formatNum(bonus * 25)}% de bônus permanente!`);
+    }
+}
+
+function hardReset() {
+    if (!confirm('TEM CERTEZA? Vai perder TODOS os Robux, upgrades e prestígio!\nSó vai sobrar 1 R$/Clique.')) return;
+    if (!confirm(`ÚLTIMA CHANCE, ${game.username}! Certeza que quer apagar tudo?`)) return;
+
+    const eraAdmin = game.isAdmin;
+    const nomeSalvo = game.username;
+
+    game.robux = 0;
+    game.totalRobux = 0;
+    game.robuxPerClick = 1;
+    game.robuxPerSecond = 0;
+    game.prestige = 0;
+    game.adminClick = 0;
+    game.adminAuto = 0;
+    game.lastUpdate = Date.now();
+
+    game.upgrades.forEach(u => {
+        u.level = 0;
+        u.cost = u.baseCost;
+    });
+
+    game.username = nomeSalvo;
+    game.isAdmin = eraAdmin;
+
+    calcStats();
+    updateUI();
+    saveGame();
+    
+    memeEl.textContent = "Conta resetada! Bora farmar dnv";
+    alert('Reset completo! Voltou pro 1 R$/Clique.\nSeu painel BebelDev👑 continua ativo.');
+}
+
+function changeMeme() {
+    if (!game.isAdmin) {
+        memeEl.textContent = memes[Math.floor(Math.random() * memes.length)];
+    }
+}
+
+function openAdmin() {
+    if (!game.isAdmin) return;
+    adminPanel.style.display = 'block';
+    populateUpgradeSelect();
+}
+function closeAdmin() {
+    adminPanel.style.display = 'none';
+}
+
+function parseBigInput(val) {
+    if (val.toLowerCase().includes('inf') || val.toLowerCase().includes('nan')) return Number.MAX_VALUE;
+    const num = Number(val);
+    return isFinite(num) ? num : Number.MAX_VALUE;
+}
+
+function setAdminRobux() {
+    const val = parseBigInput(document.getElementById('adminRobux').value);
+    game.robux = val;
+    game.totalRobux = val;
+    updateUI();
+    saveGame();
+}
+function setAdminRobuxInf() {
+    game.robux = Number.MAX_VALUE;
+    game.totalRobux = Number.MAX_VALUE;
+    updateUI();
+    saveGame();
+}
+function setAdminRps() {
+    const val = parseBigInput(document.getElementById('adminRps').value);
+    game.adminAuto = val;
+    calcStats();
+    updateUI();
+    saveGame();
+}
+function setAdminRpsInf() {
+    game.adminAuto = Number.MAX_VALUE;
+    calcStats();
+    updateUI();
+    saveGame();
+}
+function setAdminRpc() {
+    const val = parseBigInput(document.getElementById('adminRpc').value);
+    game.adminClick = val;
+    calcStats();
+    updateUI();
+    saveGame();
+}
+function setAdminRpcInf() {
+    game.adminClick = Number.MAX_VALUE;
+    calcStats();
+    updateUI();
+    saveGame();
+}
+function setAdminPrestige() {
+    const val = parseBigInput(document.getElementById('adminPrestige').value);
+    game.prestige = val;
+    calcStats();
+    updateUI();
+    saveGame();
+}
+function setUpgradeLevel() {
+    const id = parseInt(document.getElementById('upgradeSelect').value);
+    const level = parseInt(document.getElementById('upgradeLevel').value);
+    if (!isNaN(id) && !isNaN(level)) {
+        const u = game.upgrades.find(up => up.id === id);
+        u.level = level;
+        u.cost = safeMult(u.baseCost, Math.pow(1.12, u.level));
+        if (!isFinite(u.cost)) u.cost = Number.MAX_VALUE;
+        calcStats();
+        updateUI();
+        saveGame();
+        populateUpgradeSelect();
+    }
+}
+function maxAllUpgrades() {
+    game.upgrades.forEach(u => {
+        u.level = 9999;
+        u.cost = Number.MAX_VALUE;
+    });
+    calcStats();
+    updateUI();
+    saveGame();
+    populateUpgradeSelect();
+}
+
+setInterval(() => {
+    game.robux = safeAdd(game.robux, game.robuxPerSecond / 10);
+    game.totalRobux = safeAdd(game.totalRobux, game.robuxPerSecond / 10);
+    updateUI();
+}, 100);
+
+setInterval(() => {
+    saveGame();
+    changeMeme();
+}, 5000);
+
+window.addEventListener('beforeunload', saveGame);
+
+const lastUser = localStorage.getItem('robuxTycoon_lastUser');
+if (lastUser) {
+    document.getElementById('usernameInput').value = lastUser;
+}
+</script>
+</body>
+</html>
